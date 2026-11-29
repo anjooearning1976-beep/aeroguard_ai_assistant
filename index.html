@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Urban Air Quality Assistant powered by Generative AI for low-emission routines, indoor air hacks, and sustainable living." />
+  <title>AeroGuard AI — Urban Air Quality Assistant</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 1.5rem; }
+    .container { max-width: 860px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.5rem; }
+    header h1 { font-size: 1.9rem; color: var(--accent); margin-bottom: 0.35rem; }
+    header p { color: var(--muted); font-size: 0.98rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; color: #e2e8f0; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+    button {
+      padding: 0.75rem 1.35rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-secondary:hover { background: #475569; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    .badge-good { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-mod { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-poor { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    #output { white-space: pre-wrap; font-size: 0.96rem; color: #e2e8f0; }
+    .hidden { display: none; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <h1>AeroGuard AI — Urban Air Quality Assistant</h1>
+      <p>Personalized Generative AI advisor for low-emission routines, indoor air quality hacks & sustainable urban living</p>
+    </header>
+
+    <section class="card" aria-labelledby="config-heading">
+      <h2 id="config-heading" style="font-size:1.1rem; margin-bottom:1rem;">1. Location, Lifestyle & GenAI Setup</h2>
+      <form id="aqiForm" novalidate>
+        <div class="grid">
+          <div>
+            <label for="city">City / Neighborhood *</label>
+            <input type="text" id="city" name="city" placeholder="e.g., Delhi NCR, Gurgaon, Mumbai" required aria-required="true" />
+          </div>
+          <div>
+            <label for="aqiLevel">Current Local AQI Level *</label>
+            <select id="aqiLevel" name="aqiLevel" aria-label="Select Current Local AQI Level">
+              <option value="Moderate (101-200)">Moderate (101–200 AQI)</option>
+              <option value="Poor (201-300)">Poor (201–300 AQI)</option>
+              <option value="Very Poor (301-400)" selected>Very Poor (301–400 AQI)</option>
+              <option value="Severe (400+)">Severe (400+ AQI)</option>
+            </select>
+          </div>
+          <div>
+            <label for="commute">Primary Daily Commute *</label>
+            <select id="commute" name="commute" aria-label="Select Primary Daily Commute">
+              <option value="Two-Wheeler / Scooter">Two-Wheeler / Scooter</option>
+              <option value="Metro / Public Bus">Metro / Public Bus</option>
+              <option value="Car / Cab">Car / Cab</option>
+              <option value="Work From Home">Work From Home</option>
+            </select>
+          </div>
+          <div>
+            <label for="household">Household & Health Profile *</label>
+            <select id="household" name="household" aria-label="Select Household Profile">
+              <option value="Working Adult">Working Adult</option>
+              <option value="Family with Kids & Elderly">Family with Kids & Elderly</option>
+              <option value="Outdoor Athlete / Runner">Outdoor Athlete / Runner</option>
+              <option value="Sensitive to Dust / Asthma">Sensitive to Dust / Asthma</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem;">
+          <label for="lifestyleNotes">Specific Routine or Home Setup (Optional)</label>
+          <textarea id="lifestyleNotes" rows="2" placeholder="e.g., Morning walk at 7 AM, balcony facing main road, no HEPA purifier yet"></textarea>
+        </div>
+
+        <div style="margin-top:1rem;">
+          <label for="apiKey">Google Gemini API Key (Optional for Live AI — Never Stored on Server)</label>
+          <input type="password" id="apiKey" autocomplete="off" placeholder="AIzaSy... (Leave blank to run built-in Smart Demo Mode)" aria-describedby="keyHint" />
+          <p id="keyHint" class="hint">Security Notice: Your API key stays strictly in your browser memory for this session and is never hardcoded or uploaded.</p>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" id="generateBtn">Generate AI Action Plan</button>
+          <button type="button" class="btn-secondary" id="sampleBtn">Load Sample Delhi NCR Profile</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card hidden" id="resultCard" aria-live="polite" aria-labelledby="result-heading">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <h2 id="result-heading" style="font-size:1.15rem;">Personalized Urban Air Quality Plan</h2>
+        <span id="statusBadge" class="badge badge-poor">AI Advisory Ready</span>
+      </div>
+      <div id="output"></div>
+    </section>
+
+    <footer>
+      Built for Google for Developers × Hack2skill PromptWars Virtual • Powered by Google Gemini API
+    </footer>
+  </main>
+
+  <script>
+    function sanitizeInput(str) {
+      return String(str || "").replace(/[<>&"'`]/g, "").trim();
+    }
+
+    function validateInputs(city) {
+      if (!city || city.length < 2) {
+        return { valid: false, error: "Please enter a valid city or neighborhood name (at least 2 characters)." };
+      }
+      return { valid: true };
+    }
+
+    function generateSmartFallback(data) {
+      return [
+        `LOCATION & RISK SUMMARY: ${data.city} | Current AQI: ${data.aqiLevel}`,
+        `Profile: ${data.household} | Commute: ${data.commute}`,
+        ``,
+        `1. LOW-EMISSION DAILY ROUTINE SCHEDULE`,
+        `• 06:00 AM - 09:00 AM (Peak Inversion Trap): Avoid outdoor jogging or balcony workouts; ground-level PM2.5 is highest before sunlight disperses smog.`,
+        `• 12:00 PM - 04:00 PM (Safer Window): Schedule essential outdoor errands or brief cross-ventilation during afternoon thermal mixing.`,
+        `• Commute Optimization (${data.commute}): Shift peak-hour road travel by 30 minutes where possible, use N95/FFP2 masks during transit, and prefer Metro/electric feeder options to cut personal tailpipe exposure by up to 45%.`,
+        ``,
+        `2. ZERO-COST & BUDGET INDOOR AIR QUALITY HACKS`,
+        `• Wet Mopping Over Dry Sweeping: Wet-mop floors twice daily so settled PM2.5/PM10 dust does not re-enter indoor air.`,
+        `• Door & Window Sealing: Place damp microfiber towels along bottom door gaps facing main roads during high-smog evenings.`,
+        `• Kitchen Exhaust Discipline: Run chimney/exhaust fan 10 minutes before and after cooking to clear indoor NO2 and ultrafine particles.`,
+        `• DIY Box-Fan + MERV-13 Filter: A budget alternative to expensive purifiers that reduces bedroom particulate load within 45 minutes.`,
+        ``,
+        `3. SUSTAINABLE ALTERNATIVES FOR YOUR LIFESTYLE`,
+        `• Replace incense sticks (agarbatti) and mosquito coils with essential-oil diffusers or electric liquid vaporizers to eliminate indoor smoke.`,
+        `• Pool errands into single weekly trips or switch short <3 km rides to walking/cycling during moderate AQI hours.`,
+        `• Keep hardy indoor foliage (Snake Plant, Areca Palm, Money Plant) with weekly leaf wiping to trap coarse indoor dust.`,
+        data.notes ? `\n4. CUSTOM NOTE ADDRESSED: Adjusted schedule around "${data.notes}".` : ``
+      ].join("\n");
+    }
+
+    async function fetchGeminiAdvisory(apiKey, data) {
+      const prompt = [
+        "You are AeroGuard AI, an expert Urban Air Quality Assistant.",
+        `City: ${data.city}`,
+        `Current AQI Category: ${data.aqiLevel}`,
+        `Daily Commute: ${data.commute}`,
+        `Household Profile: ${data.household}`,
+        `Extra Lifestyle Notes: ${data.notes || "None"}`,
+        "Provide a clear, practical, structured response with 3 sections:",
+        "1. Low-Emission Daily Routine (time-windowed schedule)",
+        "2. Indoor Air Quality Hacks (actionable home steps)",
+        "3. Sustainable Alternatives tailored to their commute and location.",
+        "Keep it concise, bulleted, and easy to follow."
+      ].join("\n");
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.6, maxOutputTokens: 750 }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Gemini API returned status ${response.status}`);
+      }
+      const json = await response.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Empty response from Gemini API");
+      return text;
+    }
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      document.getElementById("city").value = "Gurgaon / Delhi NCR";
+      document.getElementById("aqiLevel").value = "Very Poor (301-400)";
+      document.getElementById("commute").value = "Two-Wheeler / Scooter";
+      document.getElementById("household").value = "Family with Kids & Elderly";
+      document.getElementById("lifestyleNotes").value = "Morning commute at 8:30 AM, apartment balcony faces main road";
+    });
+
+    document.getElementById("aqiForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const city = sanitizeInput(document.getElementById("city").value);
+      const aqiLevel = sanitizeInput(document.getElementById("aqiLevel").value);
+      const commute = sanitizeInput(document.getElementById("commute").value);
+      const household = sanitizeInput(document.getElementById("household").value);
+      const notes = sanitizeInput(document.getElementById("lifestyleNotes").value);
+      const apiKey = document.getElementById("apiKey").value.trim();
+
+      const check = validateInputs(city);
+      const resultCard = document.getElementById("resultCard");
+      const output = document.getElementById("output");
+      const badge = document.getElementById("statusBadge");
+      const btn = document.getElementById("generateBtn");
+
+      if (!check.valid) {
+        resultCard.classList.remove("hidden");
+        badge.className = "badge badge-poor";
+        badge.textContent = "Input Required";
+        output.textContent = check.error;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Generating Plan...";
+      resultCard.classList.remove("hidden");
+      output.textContent = "Analyzing local AQI conditions and generating personalized recommendations...";
+
+      const payload = { city, aqiLevel, commute, household, notes };
+
+      try {
+        if (apiKey) {
+          const aiResponse = await fetchGeminiAdvisory(apiKey, payload);
+          badge.className = "badge badge-good";
+          badge.textContent = "Live Gemini 2.5 Flash Output";
+          output.textContent = aiResponse;
+        } else {
+          badge.className = "badge badge-mod";
+          badge.textContent = "Smart Demo Mode (Add API Key for Live AI)";
+          output.textContent = generateSmartFallback(payload);
+        }
+      } catch (err) {
+        badge.className = "badge badge-mod";
+        badge.textContent = "Fallback Advisory (API Key Check)";
+        output.textContent = `Note: Could not reach live Gemini endpoint (${err.message}). Showing offline advisory:\n\n` + generateSmartFallback(payload);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate AI Action Plan";
+      }
+    });
+
+    if (typeof module !== "undefined") {
+      module.exports = { sanitizeInput, validateInputs, generateSmartFallback };
+    }
+  </script>
+</body>
+</html>
